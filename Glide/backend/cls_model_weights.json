@@ -1,0 +1,23 @@
+{
+  "weights": {
+    "text_complexity": 0.2865,
+    "visual_entropy": 0.2473,
+    "wcag_score": 0.2499,
+    "distraction_density": 0.2163
+  },
+  "intercept": -0.016338,
+  "training": {
+    "n_samples": 200,
+    "ridge_alpha": 0.1,
+    "noise_std": 0.04,
+    "mae_train": 0.0346,
+    "r2_train": 0.8539,
+    "cv_mae_5fold": 0.0352,
+    "prior_weights": {
+      "text_complexity": 0.3,
+      "visual_entropy": 0.25,
+      "wcag_score": 0.25,
+      "distraction_density": 0.2
+    }
+  }
+}

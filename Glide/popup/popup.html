@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Glide — Cognitive Accessibility</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+
+  <!-- ================================================================== -->
+  <!-- ONBOARDING MODAL (first-run only)                                  -->
+  <!-- ================================================================== -->
+  <!-- ================================================================== -->
+  <!-- MAIN UI                                                              -->
+  <!-- ================================================================== -->
+
+  <!-- Header -->
+  <header id="glide-header">
+    <div class="header-left">
+      <img class="header-logo" src="../assets/glide-logo.png" alt="Glide logo">
+    </div>
+    <span class="header-subtitle">Cognitive Accessibility</span>
+  </header>
+
+  <!-- Offline banner (hidden by default) -->
+  <div id="offline-banner" class="hidden" role="alert">
+    <span class="offline-dot"></span>
+    <span id="offline-banner-text">Lite mode — backend offline</span>
+  </div>
+
+  <!-- Profile Buttons -->
+  <section id="profile-section" aria-label="Cognitive profiles">
+    <button id="btn-adhd"     class="profile-btn" data-profile="adhd"     aria-label="Apply ADHD profile">ADHD</button>
+    <button id="btn-dyslexia" class="profile-btn" data-profile="dyslexia" aria-label="Apply Dyslexia profile">Dyslexia</button>
+    <button id="btn-autism"   class="profile-btn" data-profile="autism"   aria-label="Apply Autism profile">Autism</button>
+  </section>
+
+  <!-- AI Profile Recommender (hidden until NLP analysis complete) -->
+  <div id="profile-recommender" class="hidden" role="alert" aria-live="polite">
+    <span class="recommender-icon">AI</span>
+    <span id="recommender-text">Based on this page, we suggest:</span>
+    <button id="btn-recommender-apply" class="recommender-apply-btn" aria-label="Apply recommended profile"></button>
+  </div>
+
+  <!-- Per-domain memory banner (hidden until profile applied) -->
+  <div id="domain-memory-bar" class="hidden" role="region" aria-label="Site memory">
+    <span id="domain-memory-text">Remember for this site?</span>
+    <button id="btn-remember-site"  class="memory-btn" aria-label="Save profile for this site">Remember</button>
+    <button id="btn-forget-site"    class="memory-btn memory-btn-forget hidden" aria-label="Forget saved profile">Forget</button>
+  </div>
+
+  <!-- Feedback bar (hidden until profile applied) -->
+  <div id="feedback-bar" class="hidden" role="region" aria-label="Profile feedback">
+    <span id="feedback-label">Did this profile help?</span>
+    <button id="btn-thumbs-up"   class="feedback-btn" aria-label="Yes — this helped">Yes</button>
+    <button id="btn-thumbs-down" class="feedback-btn" aria-label="No — this did not help">No</button>
+    <span id="feedback-thanks" class="feedback-thanks hidden">Thanks!</span>
+  </div>
+
+  <!-- Glide story -->
+  <section id="workflow-section" aria-label="How Glide works">
+    <div class="workflow-card is-active" id="workflow-measure-card">
+      <span class="workflow-step">1. Measure</span>
+      <strong class="workflow-title">Scan the page</strong>
+      <span class="workflow-value" id="workflow-measure-value">Analyzing this page...</span>
+    </div>
+    <div class="workflow-card" id="workflow-adapt-card">
+      <span class="workflow-step">2. Adapt</span>
+      <strong class="workflow-title">Choose a profile</strong>
+      <span class="workflow-value" id="workflow-adapt-value">ADHD, Dyslexia, or Autism</span>
+    </div>
+    <div class="workflow-card" id="workflow-prove-card">
+      <span class="workflow-step">3. Prove</span>
+      <strong class="workflow-title">Review the evidence</strong>
+      <span class="workflow-value" id="workflow-prove-value">Before/after proof appears after a transform</span>
+    </div>
+  </section>
+
+  <section id="mission-section" aria-label="Task guide">
+    <div class="mission-header">
+      <h2 class="section-label mission-label">Task Guide</h2>
+      <span class="mission-chip">Guided</span>
+    </div>
+    <p class="mission-copy">Describe one task. Glide will point to the next safe visible step.</p>
+    <div class="mission-input-row">
+      <input
+        id="mission-input"
+        class="mission-input"
+        type="text"
+        maxlength="120"
+        placeholder="Example: Upload my assignment"
+        aria-label="Describe your task for Task Guide"
+      >
+      <button id="btn-mission" class="mission-btn" aria-label="Start Task Guide">Start</button>
+    </div>
+    <div class="mission-status-row">
+      <span id="mission-status" class="mission-status">Apply a profile first, then start Task Guide.</span>
+      <button id="btn-clear-mission" class="mission-clear hidden" aria-label="Clear Task Guide">Clear</button>
+    </div>
+  </section>
+
+  <!-- CLS Score Section -->
+  <section id="cls-section" aria-label="Cognitive Load Score">
+    <h2 class="section-label">Cognitive Load Score</h2>
+
+    <div class="cls-gauge-row" id="cls-before-row">
+      <div class="cls-gauge-bar">
+        <div class="cls-gauge-fill" id="cls-before-fill"></div>
+      </div>
+      <span class="cls-gauge-value" id="cls-before-value">—</span>
+      <span class="cls-gauge-label">Before</span>
+    </div>
+
+    <div class="cls-gauge-row hidden" id="cls-after-row">
+      <div class="cls-gauge-bar">
+        <div class="cls-gauge-fill" id="cls-after-fill"></div>
+      </div>
+      <span class="cls-gauge-value" id="cls-after-value">—</span>
+      <span class="cls-gauge-label">After</span>
+      <span class="cls-improvement" id="cls-improvement"></span>
+    </div>
+
+    <details id="sub-scores-details">
+      <summary id="sub-scores-toggle">Sub-scores</summary>
+      <div class="sub-scores-panel">
+        <div class="sub-score-row">
+          <span class="sub-score-name">Text Complexity:</span>
+          <span class="sub-score-value" id="sub-text-complexity">—</span>
+        </div>
+        <div class="sub-score-row">
+          <span class="sub-score-name">Visual Entropy:</span>
+          <span class="sub-score-value" id="sub-visual-entropy">—</span>
+        </div>
+        <div class="sub-score-row">
+          <span class="sub-score-name">WCAG Score:</span>
+          <span class="sub-score-value" id="sub-wcag-score">—</span>
+        </div>
+        <div class="sub-score-row">
+          <span class="sub-score-name">Distraction:</span>
+          <span class="sub-score-value" id="sub-distraction">—</span>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- Reading Level & Latency -->
+  <section id="metrics-section" aria-label="Reading level metrics">
+    <div class="metric-row">
+      <span class="metric-label">Reading level:</span>
+      <span class="metric-value" id="fk-display">—</span>
+    </div>
+    <div class="metric-row hidden" id="ai-row">
+      <span class="metric-label">AI assist:</span>
+      <span class="metric-value metric-note" id="ai-display">—</span>
+    </div>
+    <div class="metric-row hidden" id="page-change-row">
+      <span class="metric-label">Page changes:</span>
+      <span class="metric-value metric-note" id="page-change-display">—</span>
+    </div>
+    <div class="metric-row" id="latency-row" style="display:none;">
+      <span class="metric-label">Applied in:</span>
+      <span class="metric-value" id="latency-display">—</span>
+    </div>
+  </section>
+
+  <!-- Focus Session Timer (hidden until profile applied) -->
+  <div id="focus-timer-bar" class="hidden" role="region" aria-label="Focus session timer">
+    <span id="focus-timer-label">AI suggests</span>
+    <span id="focus-timer-suggestion"></span>
+    <button id="btn-timer-start" class="timer-start-btn" aria-label="Start focus timer">Start</button>
+    <span id="focus-timer-display" class="focus-timer-display hidden"></span>
+    <button id="btn-timer-stop" class="timer-stop-btn hidden" aria-label="Stop timer">Stop</button>
+  </div>
+
+  <!-- Preview original toggle (shown only after transform) -->
+  <div id="preview-wrap">
+    <button id="btn-preview" class="preview-btn hidden" aria-label="Preview original page styles">
+      Preview Original Styles
+    </button>
+  </div>
+
+  <details id="tools-panel" class="popup-panel" aria-label="Advanced tools">
+    <summary class="panel-summary">Advanced tools</summary>
+    <section id="tools-section" aria-label="Accessibility tools">
+      <button id="btn-focus"    class="tool-btn" title="Spotlight reading mode">Focus</button>
+      <button id="btn-tts"      class="tool-btn" title="Text-to-speech with word highlighting">Read Aloud</button>
+      <button id="btn-guardian" class="tool-btn" title="Block dynamic distractions">
+        Guardian<span id="guardian-count-wrap" class="hidden"> · <span id="guardian-count">0</span></span>
+      </button>
+    </section>
+  </details>
+
+  <details id="evidence-panel" class="popup-panel" aria-label="Evidence and exports">
+    <summary class="panel-summary">Evidence &amp; export</summary>
+
+    <section id="actions-section" aria-label="Actions">
+      <button id="btn-history" class="action-btn" aria-label="View history">History</button>
+      <button id="btn-metrics" class="action-btn" aria-label="View impact metrics">Impact</button>
+      <button id="btn-share"   class="action-btn" aria-label="Share report">Share</button>
+      <button id="btn-export"  class="action-btn" aria-label="Export CSV report">CSV</button>
+    </section>
+
+    <section id="history-section" class="hidden" aria-label="Transformation history">
+      <h2 class="section-label">History</h2>
+      <div id="history-chart" class="history-chart"></div>
+      <div id="history-list"  class="history-list"></div>
+    </section>
+
+    <section id="metrics-dashboard" class="hidden" aria-label="Impact metrics">
+      <h2 class="section-label">Your Impact</h2>
+      <div class="impact-grid">
+        <div class="impact-card">
+          <span class="impact-number" id="metric-pages">0</span>
+          <span class="impact-label">Pages processed</span>
+        </div>
+        <div class="impact-card">
+          <span class="impact-number" id="metric-improvement">—</span>
+          <span class="impact-label">Avg CLS improvement</span>
+        </div>
+        <div class="impact-card">
+          <span class="impact-number" id="metric-sessions">0</span>
+          <span class="impact-label">Total sessions</span>
+        </div>
+        <div class="impact-card">
+          <span class="impact-number" id="metric-profile">—</span>
+          <span class="impact-label">Favourite profile</span>
+        </div>
+        <div class="impact-card">
+          <span class="impact-number" id="metric-ai">0</span>
+          <span class="impact-label">AI-assisted sessions</span>
+        </div>
+        <div class="impact-card">
+          <span class="impact-number" id="metric-reading">—</span>
+          <span class="impact-label">Avg grade reduction</span>
+        </div>
+      </div>
+
+      <div class="benchmark-section">
+        <h3 class="section-label">CLS Benchmarks</h3>
+        <div id="benchmark-list" class="benchmark-list"></div>
+      </div>
+    </section>
+  </details>
+
+  <!-- Reset Button -->
+  <section id="reset-section">
+    <button id="btn-reset" class="reset-btn" aria-label="Reset to original page">Reset to original page</button>
+  </section>
+
+  <!-- Status Bar -->
+  <footer id="status-bar">
+    <span id="status-text">Analyzing page...</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

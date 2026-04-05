@@ -1,0 +1,76 @@
+{
+  "manifest_version": 3,
+  "name": "Glide — Cognitive Accessibility",
+  "version": "1.0.0",
+  "description": "Every mind deserves to read without friction. Glide converts any website into a neurologically accessible experience in real time using AI-powered cognitive load analysis.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://localhost:8000/*",
+    "http://127.0.0.1:8000/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": [
+        "content/domAnalyzer.js",
+        "content/clsCalculator.js",
+        "content/layoutAgent.js",
+        "content/imageAgent.js",
+        "content/textAgent.js",
+        "content/visualAgent.js",
+        "content/supportAgent.js",
+        "content/missionAgent.js",
+        "content/heatmapAgent.js",
+        "content/badgeAgent.js",
+        "content/focusAgent.js",
+        "content/guardianAgent.js",
+        "content/tooltipAgent.js",
+        "content/ttsAgent.js",
+        "content/coachAgent.js",
+        "content/sidebarAgent.js",
+        "content/dwellAgent.js",
+        "content/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "profiles/adhd.css",
+        "profiles/dyslexia.css",
+        "profiles/autism.css",
+        "fonts/Lexend-Regular.woff2",
+        "fonts/OpenDyslexic-Regular.woff2",
+        "fonts/AtkinsonHyperlegible-Regular.woff2"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "minimum_chrome_version": "110"
+}
